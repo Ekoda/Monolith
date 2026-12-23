@@ -1,6 +1,5 @@
 import { NextApiResponse } from "next";
 import {logger} from "@/backend/logging";
-import {HostInfo, LOCALHOST, PRODUCTION} from "@/services/apiService";
 
 const OK = 200;
 const NOT_FOUND = 404;
@@ -201,13 +200,4 @@ export async function fetchJson<T>(input: RequestInfo | URL, options?: FetchOpti
     const response = await fetchOrThrow(input, options);
     const text = await response.text();
     return (text ? JSON.parse(text) : undefined) as T;
-}
-
-export function getHostInfo(environment: "test" | "development" | "production"): HostInfo {
-    switch (environment) {
-        case "test": return LOCALHOST;
-        case "development": return LOCALHOST;
-        case "production": return PRODUCTION;
-        default: throw new Error(`Unknown environment: ${environment}`);
-    }
 }

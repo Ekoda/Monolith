@@ -23,14 +23,13 @@ const features = [
     { icon: <PaletteOutlined />, title: "Themeable UI", body: "Design tokens in src/styles/theme.ts. Change a colour, radius or font and the whole app follows." },
 ];
 
-export default function Home({ ...props }) {
-    const { system } = props;
+export default function Home() {
     const { data: session, status } = useSession();
     const isSignedIn = status === "authenticated";
     const firstName = session?.user?.name?.split(" ")[0];
 
     const user = useFetch(
-        () => fetchUser(system),
+        fetchUser,
         {
             fetchOnMount: false,
             onError: e => console.log(e),

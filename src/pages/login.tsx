@@ -5,6 +5,7 @@ import {useSession} from "next-auth/react";
 import LoginBox from "@/components/auth/LoginBox";
 import PageLoading from "@/components/PageLoading";
 import {TITLE} from "@/config/constants";
+import {safeRedirectPath} from "@/utils/urlUtils";
 
 export default function Login() {
     const router = useRouter();
@@ -13,8 +14,7 @@ export default function Login() {
     // Already signed in? Send them on.
     useEffect(() => {
         if (status === "authenticated") {
-            const callbackUrl = typeof router.query.callbackUrl === "string" ? router.query.callbackUrl : "/";
-            router.replace(callbackUrl);
+            router.replace(safeRedirectPath(router.query.callbackUrl));
         }
     }, [status, router]);
 

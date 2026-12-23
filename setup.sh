@@ -1,12 +1,29 @@
 #!/bin/bash
 set -e
 
+start_local_db() {
+    npm run db:up
+    echo "Waiting for Postgres..."
+    until docker compose exec -T db pg_isready -U monolith > /dev/null 2>&1; do sleep 1; done
+    npm run migrate:dev
+    echo "Local Postgres is up and migrated."
+}
+
+LOCAL_DATABASE_URL=postgresql://monolith:monolith@localhost:5432/monolith
+
 npm install
 
 if [[ -f .env.local ]]; then
     read -p ".env.local already exists. Overwrite it? (y/n) " overwrite_prompt
     if [[ $overwrite_prompt != "y" ]]; then
         echo "Keeping existing .env.local."
+        # Only migrate the Docker database: DATABASE_URL may point at a shared or hosted one
+        if grep -qE "^DATABASE_URL=[\"']?$LOCAL_DATABASE_URL[\"']?[[:space:]]*$" .env.local; then
+            start_local_db
+        else
+            echo "DATABASE_URL is not the local Docker database, so no migrations were run."
+            echo "To apply them yourself, run: npm run migrate:dev"
+        fi
         exit 0
     fi
 fi
@@ -17,12 +34,8 @@ read -p "(y/n) " db_prompt
 echo "# db" > .env.local
 
 if [[ $db_prompt == "y" ]]; then
-    echo "DATABASE_URL=postgresql://monolith:monolith@localhost:5432/monolith" >> .env.local
-    npm run db:up
-    echo "Waiting for Postgres..."
-    until docker compose exec -T db pg_isready -U monolith > /dev/null 2>&1; do sleep 1; done
-    npm run migrate:dev
-    echo "Local Postgres is up and migrated."
+    echo "DATABASE_URL=$LOCAL_DATABASE_URL" >> .env.local
+    start_local_db
 else
     echo "DATABASE_URL=postgresql://user:password@host:5432/db" >> .env.local
     echo -e "\nSkipped local db. Set DATABASE_URL in .env.local, then run: npm run migrate:dev\n"

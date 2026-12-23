@@ -1,25 +1,20 @@
-import {useState} from "react";
-import {Alert, Box, Button, Card, CardContent, Divider, Snackbar, Stack, TextField, Typography} from "@mui/material";
+import {Box, Button, Card, CardContent, Stack, Typography} from "@mui/material";
 import {Apple, Facebook, Google} from "@mui/icons-material";
 import {TITLE} from "@/config/constants";
-import {standardLogin, googleLogin, appleLogin, facebookLogin} from "@/config/auth";
+import {googleLogin, appleLogin, facebookLogin} from "@/config/auth";
 import {signIn, useSession} from "next-auth/react";
 import {useRouter} from "next/router";
 import Logo from "@/components/Logo";
+import {safeRedirectPath} from "@/utils/urlUtils";
 
 export default function LoginBox() {
-    const [email, setEmail] = useState<string>("");
-    const [password, setPassword] = useState<string>("");
-    const [showError, setShowError] = useState<boolean>(false);
-
     const router = useRouter();
     const { data: session, status } = useSession();
     const isLoading = status === "loading";
     if (session) return null;
 
     // After signing in, return to where the user came from (or home when on /login itself).
-    const queryCallback = typeof router.query.callbackUrl === "string" ? router.query.callbackUrl : undefined;
-    const callbackUrl = queryCallback ?? (router.pathname === "/login" ? "/" : router.asPath);
+    const callbackUrl = safeRedirectPath(router.query.callbackUrl, router.pathname === "/login" ? "/" : router.asPath);
 
     const socialLogins = [
         { enabled: googleLogin, provider: "google", label: "Continue with Google", icon: <Google /> },
@@ -66,27 +61,6 @@ export default function LoginBox() {
                                     {l.label}
                                 </Button>
                             ))}
-
-                            {standardLogin && socialLogins.length > 0 && <Divider sx={{ py: 1 }}>or</Divider>}
-
-                            {standardLogin && (
-                                <Stack
-                                    component="form"
-                                    spacing={2}
-                                    onSubmit={e => {
-                                        e.preventDefault();
-                                        // send login request
-                                    }}
-                                >
-                                    <TextField required label="Email" type="email" value={email}
-                                               onChange={e => setEmail(e.target.value)} autoComplete="email" fullWidth />
-                                    <TextField required label="Password" type="password" value={password}
-                                               onChange={e => setPassword(e.target.value)} autoComplete="current-password" fullWidth />
-                                    <Button type="submit" variant="contained" size="large" disabled={isLoading} fullWidth>
-                                        Sign in
-                                    </Button>
-                                </Stack>
-                            )}
                         </Stack>
                     </CardContent>
                 </Card>
@@ -94,13 +68,6 @@ export default function LoginBox() {
                     By continuing you agree to our Terms and Privacy Policy.
                 </Typography>
             </Box>
-
-            <Snackbar open={showError} autoHideDuration={6000} anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-                      onClose={() => setShowError(false)} onClick={() => setShowError(false)}>
-                <Alert severity="warning" variant="outlined" sx={{ width: "100%", bgcolor: "background.paper" }}>
-                    Oops, something went wrong - try another username or password
-                </Alert>
-            </Snackbar>
         </Box>
     );
 }

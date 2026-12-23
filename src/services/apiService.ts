@@ -1,22 +1,6 @@
 import type {User} from "@/backend/database/generated/prisma/browser";
-import {System} from "@/pages/_app";
 import {useCallback, useEffect, useRef, useState} from "react";
 import {fetchJson} from "@/utils/apiUtils";
-
-
-export type HostInfo = {
-    host: string;
-    baseUrl: string;
-}
-export const LOCALHOST: HostInfo = {
-    host: "http://localhost:3000",
-    baseUrl: "localhost:3000"
-}
-
-export const PRODUCTION: HostInfo = {
-    host: "https://www.example.com",
-    baseUrl: "example.com"
-}
 
 interface UseFetchServiceOptions<T, Args extends unknown[]> {
     fetchOnMount?: boolean; // Defaults to false if not specified
@@ -75,6 +59,6 @@ export function useFetch<T, Args extends unknown[]>(
 }
 
 
-export function fetchUser(system: System): Promise<User> {
-    return fetchJson<User>(`${system.host}/api/users/current`);
+export function fetchUser(): Promise<User> {
+    return fetchJson<User>("/api/users/current");
 }

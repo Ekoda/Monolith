@@ -45,7 +45,7 @@ The app runs without it: every page is public unless it asks for a signed-in use
 2. Add `http://localhost:3000/api/auth/callback/google` as an authorized redirect URI (plus your production URL later).
 3. Put the client ID and secret in `GOOGLE_ID` and `GOOGLE_SECRET` in `.env.local`.
 
-To add other providers (Apple, Facebook, email/password), register them in `src/pages/api/auth/[...nextauth].ts` and switch on the matching flag in `src/config/auth.ts`.
+To add Apple or Facebook, register the provider in `src/pages/api/auth/[...nextauth].ts` and switch on the matching flag in `src/config/auth.ts`. Email/password sign-in isn't included.
 
 ## Workflow
 
